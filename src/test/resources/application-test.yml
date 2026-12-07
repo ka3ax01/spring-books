@@ -1,4 +1,4 @@
-# Тесты удаляют и создают таблицы ТОЛЬКО в отдельной тестовой базе.
+# Tests recreate tables ONLY in the dedicated test database.
 spring:
   datasource:
     url: ${TEST_DB_URL:jdbc:postgresql://127.0.0.1:5432/spring_books_learning_test}

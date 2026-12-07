@@ -1,15 +1,18 @@
-package kz.learning.books;
+package kz.learning.books.presentation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import kz.learning.books.application.service.BookService;
+import kz.learning.books.presentation.dto.BookRequest;
+import kz.learning.books.presentation.dto.BookResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
 
-/** Контроллер принимает HTTP-запросы и возвращает JSON. */
+/** HTTP controller that delegates to the application layer. */
 @RestController
 @RequestMapping("/api/books")
 @Tag(name = "Книги")
@@ -22,27 +25,27 @@ public class BookController {
 
     @GetMapping
     @Operation(summary = "Все книги")
-    public List<Book> all() {
-        return service.findAll();
+    public List<BookResponse> all() {
+        return service.findAll().stream().map(BookResponse::fromDomain).toList();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Книга по id")
-    public Book one(@PathVariable Long id) {
-        return service.findById(id);
+    public BookResponse one(@PathVariable Long id) {
+        return BookResponse.fromDomain(service.findById(id));
     }
 
     @PostMapping
     @Operation(summary = "Добавить книгу")
-    public ResponseEntity<Book> create(@Valid @RequestBody BookRequest request) {
-        Book book = service.create(request);
-        return ResponseEntity.created(URI.create("/api/books/" + book.getId())).body(book);
+    public ResponseEntity<BookResponse> create(@Valid @RequestBody BookRequest request) {
+        BookResponse response = BookResponse.fromDomain(service.create(request.toCommand()));
+        return ResponseEntity.created(URI.create("/api/books/" + response.id())).body(response);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Полностью обновить книгу, например отметить прочитанной")
-    public Book update(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
-        return service.update(id, request);
+    public BookResponse update(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
+        return BookResponse.fromDomain(service.update(id, request.toCommand()));
     }
 
     @DeleteMapping("/{id}")

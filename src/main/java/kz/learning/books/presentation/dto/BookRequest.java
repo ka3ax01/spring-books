@@ -1,11 +1,12 @@
-package kz.learning.books;
+package kz.learning.books.presentation.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import kz.learning.books.application.dto.SaveBookCommand;
 
-/** DTO: данные запроса. Пользователь не может назначить книге id. */
+/** HTTP request DTO with JSON validation and Swagger examples at the system boundary. */
 public record BookRequest(
         @NotBlank(message = "Название обязательно")
         @Size(max = 200, message = "Название: максимум 200 символов")
@@ -17,4 +18,8 @@ public record BookRequest(
 
         @NotNull(message = "Укажите read: true или false")
         @Schema(example = "false") Boolean read
-) { }
+) {
+    public SaveBookCommand toCommand() {
+        return new SaveBookCommand(title, author, read);
+    }
+}

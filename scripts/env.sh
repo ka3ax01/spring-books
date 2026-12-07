@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Общая подготовка окружения. Скрипт подключается через source.
+# Shared environment setup. Source this script from the calling shell.
 if [ -n "${ZSH_VERSION:-}" ]; then
   PROJECT_SCRIPT="${(%):-%x}"
 else
@@ -12,7 +12,7 @@ if [ -f .env ]; then
   source .env
   set +a
 fi
-# Используем Java 21, не меняя настройки остальных проектов.
+# Select Java 21 without changing the environment of other projects.
 if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
   JAVA_HOME="$(/usr/libexec/java_home -v 21)"
   export JAVA_HOME
