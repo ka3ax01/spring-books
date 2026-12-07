@@ -1,0 +1,8 @@
+# Этот файл читается только при активном профиле eds.
+eds:
+  sdk-dir: "${EDS_SDK_DIR:./eds-sdk}"
+  challenge-ttl-seconds: 120
+  jwt-issuer: spring-books-api
+  jwt-ttl-seconds: 900
+  # Ключ не хранится в Git: значение подставляется из окружения.
+  jwt-secret: "${EDS_JWT_SECRET_B64}"

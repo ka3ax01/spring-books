@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог книг: вход по ЭЦП</title>
+<main>
+  <h1>Вход в каталог по ЭЦП</h1>
+  <p>Запусти NCALayer и выбери сертификат физлица. Будет подписан одноразовый запрос для входа, а не документ.</p>
+  <button type="button" id="sign">Войти с ЭЦП</button>
+  <p role="status" id="status"></p>
+  <label id="result" hidden>Токен для Swagger:
+    <textarea id="token" rows="5" cols="60" readonly autocomplete="off" spellcheck="false"></textarea>
+  </label>
+  <p><a href="/swagger-ui.html">Открыть Swagger</a></p>
+</main>
+<script src="/eds-login.js" defer></script>
+</html>

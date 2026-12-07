@@ -19,9 +19,7 @@ public class BookEntity {
     @Column(nullable = false)
     private boolean read;
 
-    protected BookEntity() {
-        // Required by Hibernate.
-    }
+    protected BookEntity() { }
 
     public BookEntity(Long id, String title, String author, boolean read) {
         this.id = id;

@@ -20,6 +20,10 @@
     <!-- Single Maven module. The domain/application/infrastructure/presentation packages
          share this pom.xml; Java dependency directions are documented in ARCHITECTURE.md. -->
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
         <!-- presentation: REST controllers and JSON -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
