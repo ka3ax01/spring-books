@@ -1,11 +1,11 @@
-package kz.learning.books;
+package kz.learning.books.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 
-/** Entity: один объект Book соответствует одной строке таблицы books. */
+/** JPA representation of a book, mapped to the existing books table. */
 @Entity
 @Table(name = "books")
-public class Book {
+public class BookEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -19,15 +19,12 @@ public class Book {
     @Column(nullable = false)
     private boolean read;
 
-    protected Book() {
-        // Пустой конструктор нужен Hibernate для чтения объектов из базы.
+    protected BookEntity() {
+        // Required by Hibernate.
     }
 
-    public Book(String title, String author, boolean read) {
-        update(title, author, read);
-    }
-
-    public void update(String title, String author, boolean read) {
+    public BookEntity(Long id, String title, String author, boolean read) {
+        this.id = id;
         this.title = title;
         this.author = author;
         this.read = read;

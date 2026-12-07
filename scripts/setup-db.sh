@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ ! -f .env ]; then cp .env.example .env; chmod 600 .env; fi
 source scripts/env.sh
-# PGUSER / PGPASSWORD можно задать снаружи для подключения администратором.
-# Не изменяем пароль или права уже существующей роли.
+# Set PGUSER / PGPASSWORD externally to connect as a PostgreSQL administrator.
+# Keep the password and permissions of an existing role unchanged.
 psql -X -h 127.0.0.1 -p 5432 -d postgres -v ON_ERROR_STOP=1 \
   -v student_user="$DB_USER" -v student_password="$DB_PASSWORD" <<'SQL'
 SELECT format('CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE',

@@ -11,7 +11,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # Удобно для первых занятий. Для реального проекта нужны миграции схемы.
+      # Convenient for learning; production projects should use schema migrations.
       ddl-auto: update
     show-sql: true
     properties:

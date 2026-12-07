@@ -1,6 +1,7 @@
 package kz.learning.books;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** HTTP-слой + сервис + настоящий PostgreSQL; изменения тестов откатываются. */
+/** Integration tests cover HTTP, services, and a real PostgreSQL database; changes are rolled back. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BookApiIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired EntityManager entityManager;
 
     @Test
     void crudRoundTrip() throws Exception {
@@ -41,7 +43,16 @@ class BookApiIntegrationTest {
                                 {"title":"Java 21","author":"Student","read":true}
                                 """))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.read").value(true));
+        // Reload from PostgreSQL to verify persistence after domain/entity mapping.
+        entityManager.flush();
+        entityManager.clear();
+        mvc.perform(get("/api/books/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Java 21"))
+                .andExpect(jsonPath("$.read").value(true));
         mvc.perform(delete("/api/books/{id}", id)).andExpect(status().isNoContent());
+        entityManager.flush();
+        entityManager.clear();
         mvc.perform(get("/api/books/{id}", id)).andExpect(status().isNotFound());
     }
 
@@ -62,9 +73,25 @@ class BookApiIntegrationTest {
     }
 
     @Test
+    void missingBookOperationsReturn404() throws Exception {
+        mvc.perform(get("/api/books/{id}", Long.MAX_VALUE))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Книга с id=" + Long.MAX_VALUE + " не найдена"));
+        mvc.perform(put("/api/books/{id}", Long.MAX_VALUE).contentType("application/json")
+                        .content("""
+                                {"title":"Java","author":"Student","read":false}
+                                """))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/books/{id}", Long.MAX_VALUE))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void servesSwaggerAndOpenApi() throws Exception {
         mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.info.title").value("Учебный каталог книг"))
+                .andExpect(jsonPath("$.components.schemas.BookResponse.properties.read").exists())
                 .andExpect(jsonPath("$.paths['/api/books'].post").exists());
     }
 }
