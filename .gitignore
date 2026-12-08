@@ -35,6 +35,6 @@ build/
 .vscode/
 
 # Local NCA SDK and private key stores (never commit them)
-/eds-sdk/
+#/eds-sdk/
 *.p12
 *.pfx

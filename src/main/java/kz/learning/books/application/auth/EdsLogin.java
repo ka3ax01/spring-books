@@ -19,7 +19,6 @@ public final class EdsLogin {
 
     public static final int MAX_CMS_BASE64_LENGTH = 43_692;
     private static final int MAX_CMS_BYTES = 32_768;
-    private static final int MAX_PENDING = 512;
 
     private final Map<UUID, Challenge> pending = new HashMap<>();
     private final SecureRandom random = new SecureRandom();
@@ -43,7 +42,6 @@ public final class EdsLogin {
 
     public synchronized Challenge issue() {
         pending.values().removeIf(this::expired);
-        if (pending.size() >= MAX_PENDING) throw new Busy();
 
         UUID id = UUID.randomUUID();
         byte[] nonce = new byte[32];
