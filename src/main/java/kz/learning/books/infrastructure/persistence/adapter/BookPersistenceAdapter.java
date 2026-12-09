@@ -1,9 +1,11 @@
 package kz.learning.books.infrastructure.persistence.adapter;
 
 import kz.learning.books.application.port.BookPersistencePort;
+import kz.learning.books.domain.exception.BookNotFoundException;
 import kz.learning.books.domain.model.Book;
 import kz.learning.books.infrastructure.persistence.mapper.BookPersistenceMapper;
 import kz.learning.books.infrastructure.persistence.repository.BookJpaRepository;
+import kz.learning.books.infrastructure.persistence.entity.BookEntity;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
@@ -39,5 +41,14 @@ public class BookPersistenceAdapter implements BookPersistencePort {
     @Override
     public void deleteById(Long id) {
         repository.deleteById(id);
+    }
+
+    @Override
+    public Book setRead(Long id, boolean read) {
+        BookEntity existed = repository.findById(id)
+                .orElseThrow(() -> new BookNotFoundException(id));
+
+        existed.setRead(read);
+        return mapper.toDomain(existed);
     }
 }

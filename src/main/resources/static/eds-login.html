@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Books Tracking: with EDS Auth</title>
+<main>
+  <h1>Log in by EDS</h1>
+  <p>Launch NCALayer and select an individual's certificate. A one-time login request will be signed, not a document.</p>
+  <button type="button" id="sign">Log in by EDS</button>
+  <p role="status" id="status"></p>
+  <label id="result" hidden>Token for Swagger:
+    <textarea id="token" rows="5" cols="60" readonly autocomplete="off" spellcheck="false"></textarea>
+  </label>
+  <p><a href="/swagger-ui.html">Open Swagger</a></p>
+</main>
+<script src="/eds-login.js" defer></script>
+</html>

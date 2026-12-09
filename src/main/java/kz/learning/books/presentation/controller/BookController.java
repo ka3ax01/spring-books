@@ -7,10 +7,15 @@ import kz.learning.books.application.service.BookService;
 import kz.learning.books.presentation.dto.BookRequest;
 import kz.learning.books.presentation.dto.BookResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import kz.learning.books.presentation.dto.BookStatusRequest;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 /** HTTP controller that delegates to the application layer. */
 @RestController
@@ -24,34 +29,58 @@ public class BookController {
     }
 
     @GetMapping
-    @Operation(summary = "Все книги")
+    @Operation(summary = "All books")
     public List<BookResponse> all() {
         return service.findAll().stream().map(BookResponse::fromDomain).toList();
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Книга по id")
+    @Operation(summary = "Book by id")
     public BookResponse one(@PathVariable Long id) {
         return BookResponse.fromDomain(service.findById(id));
     }
 
     @PostMapping
-    @Operation(summary = "Добавить книгу")
-    public ResponseEntity<BookResponse> create(@Valid @RequestBody BookRequest request) {
-        BookResponse response = BookResponse.fromDomain(service.create(request.toCommand()));
+    @Operation(summary = "Add book")
+    public ResponseEntity<BookResponse> create(@Valid @RequestBody BookRequest request, @AuthenticationPrincipal Jwt jwt) {
+        UUID currentUserId = userId(jwt);
+        BookResponse response = BookResponse.fromDomain(service.create(request.toCommand(), currentUserId));
         return ResponseEntity.created(URI.create("/api/books/" + response.id())).body(response);
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Полностью обновить книгу, например отметить прочитанной")
-    public BookResponse update(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
-        return BookResponse.fromDomain(service.update(id, request.toCommand()));
+    @Operation(summary = "Update Book")
+    public BookResponse update
+    (
+            @PathVariable Long id,
+            @Valid @RequestBody BookRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID currentUserId = userId(jwt);
+        return BookResponse.fromDomain(service.update(id, request.toCommand(), currentUserId));
+    }
+
+    @PutMapping("/{id}/status")
+    @Operation(summary = "Update Book status")
+    public BookResponse updateStatus
+            (
+                    @PathVariable Long id,
+                    @Valid @RequestBody BookStatusRequest request,
+                    @AuthenticationPrincipal Jwt jwt
+            ) {
+        UUID currentUserId = userId(jwt);
+        return BookResponse.fromDomain(service.changeStatus(id, request.read(), currentUserId));
+    }
+
+    private static UUID userId(Jwt jwt) {
+        return jwt == null ? null : UUID.fromString(jwt.getSubject());
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Удалить книгу")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        UUID currentUserId = userId(jwt);
+        service.delete(id, currentUserId);
         return ResponseEntity.noContent().build();
     }
 }

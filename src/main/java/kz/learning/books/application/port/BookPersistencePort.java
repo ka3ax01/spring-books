@@ -14,4 +14,5 @@ public interface BookPersistencePort {
     Optional<Book> findById(Long id);
     Book save(Book book);
     void deleteById(Long id);
+    Book setRead(Long id, boolean read);
 }
