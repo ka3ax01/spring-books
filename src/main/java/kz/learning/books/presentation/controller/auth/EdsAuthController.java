@@ -1,4 +1,4 @@
-package kz.learning.books.presentation.auth;
+package kz.learning.books.presentation.controller.auth;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -40,11 +40,6 @@ public class EdsAuthController {
     @ExceptionHandler(EdsLogin.Rejected.class)
     public ProblemDetail rejected() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Не удалось подтвердить вход по ЭЦП");
-    }
-
-    @ExceptionHandler(EdsLogin.Busy.class)
-    public ProblemDetail busy() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, "Попробуйте войти позже");
     }
 
     @ExceptionHandler(EdsLogin.VerificationUnavailable.class)

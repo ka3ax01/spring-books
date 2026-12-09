@@ -34,20 +34,20 @@ public final class KalkanEdsVerifier implements EdsVerifier {
             if (cert.getBasicConstraints() < 0 || !cert.getSubjectX500Principal().equals(cert.getIssuerX500Principal()))
                 throw new IllegalArgumentException("Only self-issued CA roots belong in roots/");
             cert.checkValidity();
-            cert.verify(cert.getPublicKey(), provider);
+            cms.registerProvider();
+            cert.verify(cert.getPublicKey(), provider.getName());
             anchors.add(new TrustAnchor(cert, null));
         }
         if (anchors.isEmpty()) throw new IllegalStateException("No trusted roots in roots/");
         intermediates = loadCertificates(root.resolve("intermediates"));
         crls = loadCrls(root.resolve("crls"));
         if (crls.isEmpty()) throw new IllegalStateException("No official revocation lists in crls/");
-        cms.registerProvider();
     }
 
     @Override
-    public String verifiedIin(byte[] expectedContent, byte[] detachedCms) {
+    public String verifiedIin(byte[] expectedContent, byte[] signature) {
         try {
-            X509Certificate leaf = cms.verifiedSigner(expectedContent, detachedCms);
+            X509Certificate leaf = cms.verifiedSigner(expectedContent, signature);
             checkPersonCertificate(leaf);
             validateChain(leaf);
             return extractIin(leaf);
@@ -72,7 +72,7 @@ public final class KalkanEdsVerifier implements EdsVerifier {
         var options = new PKIXBuilderParameters(anchors, selector);
         options.setRevocationEnabled(false); // Explicit checker below; no duplicate default checker.
         options.setSigProvider(provider.getName());
-        var input = new ArrayList<Object>();
+        var input = new ArrayList<>();
         input.add(leaf);
         input.addAll(intermediates);
         input.addAll(crls);

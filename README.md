@@ -22,6 +22,8 @@ that contract. `security` and `crypto` are reserved for future extensions.
 - JDK 21 available through `JAVA_HOME` or `PATH`.
 - A running PostgreSQL server (default: `localhost:5432`).
 - Internet access for the first Maven Wrapper build. A separate Maven installation is not required.
+- Install NCALayer application https://ncl.pki.gov.kz/
+- Also a valid eds
 
 ## Database setup
 

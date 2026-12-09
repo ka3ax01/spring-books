@@ -1,6 +1,7 @@
 package kz.learning.books.presentation.exception;
 
 import kz.learning.books.domain.exception.BookNotFoundException;
+import kz.learning.books.domain.exception.AccessDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,9 +27,14 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail noAccess(AccessDeniedException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ProblemDetail badRequest(Exception exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                "Некорректный JSON или id: id должен быть целым числом");
+                !exception.getMessage().isBlank()? exception.getMessage() : "Bad request");
     }
 }

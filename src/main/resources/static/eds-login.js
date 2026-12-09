@@ -10,10 +10,10 @@ async function post(url, body) {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(body),
     });
-    if (response.status === 401) throw new Error('Сервер не подтвердил ЭЦП. Проверь сертификат и начни вход заново.');
-    if (response.status === 429) throw new Error('Слишком много запросов. Попробуй позже.');
-    if (response.status === 503) throw new Error('Сервис проверки ЭЦП сейчас недоступен.');
-    if (!response.ok) throw new Error('Ошибка API (' + response.status + '). Проверь запуск профиля eds.');
+    if (response.status === 401) throw new Error('The server did not confirm the EDS. Check the certificate and start logging in again.');
+    if (response.status === 429) throw new Error('Too many requests. Try again.');
+    if (response.status === 503) throw new Error('EDS verifying service is not working.');
+    if (!response.ok) throw new Error('API Error (' + response.status + '). Check eds profile launch.');
     return response.json();
 }
 
@@ -80,14 +80,14 @@ button.addEventListener('click', async () => {
     button.disabled = true;
     token.value = '';
     result.hidden = true;
-    statusLine.textContent = 'Ожидаю подпись в NCALayer…';
+    statusLine.textContent = 'Expecting signing by NCALayer…';
     try {
         const challenge = await post('/api/auth/eds/challenge', {});
         const cmsBase64 = await signInNcaLayer(challenge.payloadBase64, challenge.expiresAt);
         const data = await post('/api/auth/eds/verify', {challengeId: challenge.id, cmsBase64});
         token.value = data.accessToken;
         result.hidden = false;
-        statusLine.textContent = 'Вход подтверждён. Вставь токен в Swagger → Authorize.';
+        statusLine.textContent = 'Login confirmed. Insert token into Swagger → Authorize.';
     } catch (error) {
         statusLine.textContent = error.message;
     } finally {

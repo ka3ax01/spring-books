@@ -16,8 +16,8 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI booksOpenApi() {
         return new OpenAPI().info(new Info()
-                .title("Учебный каталог книг")
-                .description("REST API: Spring Boot, PostgreSQL и архитектура с портом хранилища")
+                .title("Books: Tracking what is read")
+                .description("REST API: Spring Boot, PostgreSQL")
                 .version("1.0"));
     }
 

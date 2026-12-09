@@ -10,11 +10,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Вход: проверить подпись, найти или создать аккаунт, выдать JWT. */
 public final class EdsLogin {
     public record Challenge(UUID id, String payloadBase64, Instant expiresAt) {}
     public static final class Rejected extends RuntimeException {}
-    public static final class Busy extends RuntimeException {}
     public static final class VerificationUnavailable extends RuntimeException {}
 
     public static final int MAX_CMS_BASE64_LENGTH = 43_692;
@@ -40,6 +38,8 @@ public final class EdsLogin {
         this.challengeTtl = challengeTtl;
     }
 
+    /// Issue base64 file to sign
+    /// @return object Challenge with Id/Base64/ExpiredDate
     public synchronized Challenge issue() {
         pending.values().removeIf(this::expired);
 
